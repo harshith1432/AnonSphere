@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnonSphere | Secure Anonymous Messaging</title>
+    <link rel="stylesheet" href="/static/css/index.css">
+    <style>
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at top right, rgba(188, 19, 254, 0.1), transparent),
+                        radial-gradient(circle at bottom left, rgba(0, 242, 255, 0.1), transparent);
+        }
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin-bottom: 2rem;
+        }
+        .nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 0;
+            z-index: 100;
+        }
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="container nav-content">
+            <a href="/" class="logo neon-text">AnonSphere</a>
+            <div class="nav-links">
+                <a href="/login" class="btn btn-outline" style="margin-right: 10px;">Login</a>
+                <a href="/signup" class="btn btn-primary">Get Started</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container animate-fade">
+            <h1 class="neon-text">Communicate Without Boundaries.</h1>
+            <p>The ultimate secure, anonymous platform for groups, colleges, and corporations. Your identity is your business, your message is ours to protect.</p>
+            <div class="hero-actions">
+                <a href="/signup" class="btn btn-primary btn-lg" style="padding: 15px 40px; font-size: 1.1rem;">Join the Sphere</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="features" style="padding: 100px 0;">
+        <div class="container">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+                <div class="glass" style="padding: 30px;">
+                    <h3 class="neon-text" style="margin-bottom: 15px;">🔒 Total Anonymity</h3>
+                    <p>Real identities are never shown. Automatically generated aliases keep you protected within every group.</p>
+                </div>
+                <div class="glass" style="padding: 30px;">
+                    <h3 class="neon-text" style="margin-bottom: 15px;">⚡ Real-time Speed</h3>
+                    <p>Powered by WebSockets for instant messaging. Typing indicators and message statuses included.</p>
+                </div>
+                <div class="glass" style="padding: 30px;">
+                    <h3 class="neon-text" style="margin-bottom: 15px;">🛡️ Secure & Moderated</h3>
+                    <p>JWT authentication and automated toxicity filters ensure a safe community for everyone.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer style="padding: 50px 0; text-align: center; border-top: 1px solid var(--glass-border);">
+        <p style="color: var(--text-muted);">&copy; 2026 AnonSphere. Built for Privacy.</p>
+    </footer>
+</body>
+</html>

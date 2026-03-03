@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | AnonSphere</title>
+    <link rel="stylesheet" href="/static/css/index.css">
+    <style>
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            padding: 30px;
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-content {
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .group-card {
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .group-card:hover {
+            border-color: var(--neon-blue);
+            transform: translateX(5px);
+        }
+
+        .trending-card {
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .trending-card:hover {
+            color: var(--neon-blue);
+            transform: translateX(5px);
+        }
+
+        .sidebar-nav {
+            margin-top: 40px;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            border-radius: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+            transition: var(--transition);
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--neon-blue);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar glass">
+            <h2 class="neon-text">AnonSphere</h2>
+            <nav class="sidebar-nav">
+                <a href="/dashboard" class="nav-item active">🏠 Dashboard</a>
+                <a href="/profile" class="nav-item">👤 Profile</a>
+                <a href="#" class="nav-item" id="logout-btn">🚪 Logout</a>
+            </nav>
+            <div class="user-info">
+                <p id="display-username" class="neon-text"></p>
+            </div>
+        </aside>
+        <main class="main-content">
+            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+                <div style="flex-grow: 1; max-width: 500px; margin-right: 20px;"><input type="text" id="search-input"
+                        class="form-control" placeholder="Search public groups..." onkeyup="searchGroups()"></div>
+                <div style="display: flex; gap: 15px;"><button class="btn btn-outline" onclick="openJoinModal()">Join
+                        Group</button><button class="btn btn-primary" onclick="openCreateModal()">Create Group</button>
+                </div>
+            </header>
+            <div style="display: grid; grid-template-columns: 1fr 300px; gap: 40px;">
+                <section>
+                    <h3 style="margin-bottom: 25px; color: var(--text-muted);">Your Groups</h3>
+                    <div id="groups-list">
+                        <p style="color: var(--text-muted);">Loading your groups...</p>
+                    </div>
+                </section>
+                <aside>
+                    <div class="glass" style="padding: 20px;">
+                        <h4 class="neon-text" style="margin-bottom: 15px;">🔥 Trending</h4>
+                        <div id="trending-list">
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">Loading trending...</p>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+    <script>
+        if (!localStorage.getItem('token')) window.location.href = '/login';
+        document.getElementById('display-username').innerText = `@${localStorage.getItem('username')}`;
+        document.getElementById('logout-btn').addEventListener('click', (e) => { e.preventDefault(); localStorage.clear(); window.location.href = '/login'; });
+        async function loadGroups() {
+            const groupsList = document.getElementById('groups-list');
+            try {
+                const res = await fetch('/api/groups/my-groups', { headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } });
+                const groups = await res.json();
+                if (groups.length === 0) { groupsList.innerHTML = '<p style="color: var(--text-muted);">Starting your first conversation? Create or join a group above.</p>'; }
+                else {
+                    groupsList.innerHTML = groups.map(g => `
+                        <div class="glass group-card" onclick="enterGroup('${g.id}')">
+                            <div>
+                                <h4 class="neon-text">${g.name}</h4>
+                                <p style="font-size: 0.8rem; color: var(--text-muted);">${g.category} • Code: <span style="color: white; font-weight: bold;">${g.room_code}</span>
+                                    <button class="btn btn-outline" style="padding: 2px 6px; font-size: 0.6rem; margin-left: 8px; border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.6);" onclick="event.stopPropagation(); navigator.clipboard.writeText('${g.room_code}').then(() => alert('Room Code Copied to Clipboard!'))" title="Copy Code">📋 Copy</button>
+                                </p>
+                                <span style="font-size: 0.75rem; color: var(--neon-purple);">👥 ${g.member_count} members</span>
+                            </div>
+                            <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 10px;">
+                                <span style="font-size: 0.7rem; color: var(--neon-blue);">Alias: ${g.alias}</span>
+                                <div style="display: flex; gap: 10px;">
+                                    ${g.is_creator ? `<button class="btn btn-outline" style="padding: 5px 10px; color: var(--neon-pink); border-color: var(--neon-pink);" onclick="event.stopPropagation(); confirmDeleteGroup('${g.id}')">🗑️</button>` : ''}
+                                    <div style="color: var(--text-muted); font-size: 0.9rem;">→</div>
+                                </div>
+                            </div>
+                        </div>`).join('');
+                }
+            } catch (e) { groupsList.innerHTML = '<p style="color: red;">Failed to load groups.</p>'; }
+        }
+        function enterGroup(id) { window.location.href = `/chat/${id}`; }
+        async function confirmDeleteGroup(id) {
+            if (confirm("Are you sure you want to delete this group? All messages and polls will be permanently removed.")) {
+                const res = await fetch(`/api/groups/delete/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                if (res.ok) { alert("Group deleted."); loadGroups(); }
+                else { alert("Failed to delete group."); }
+            }
+        }
+        function openCreateModal() { const name = prompt("Enter Group Name:"); if (name) createGroup(name); }
+        async function createGroup(name) {
+            const res = await fetch('/api/groups/create', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` }, body: JSON.stringify({ name: name }) });
+            if (res.ok) { const data = await res.json(); alert(`Group created! Room Code: ${data.room_code}`); loadGroups(); }
+        }
+        function openJoinModal() { const code = prompt("Enter 8-digit Room Code:"); if (code) joinGroup(code); }
+        async function joinGroup(code) {
+            const res = await fetch('/api/groups/join', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` }, body: JSON.stringify({ room_code: code }) });
+            if (res.ok) { alert("Joined successfully!"); loadGroups(); } else { const err = await res.json(); alert(err.msg); }
+        }
+        async function searchGroups() {
+            const query = document.getElementById('search-input').value;
+            if (query.length < 2) { loadGroups(); return; }
+            const res = await fetch(`/api/groups/search?q=${query}`, { headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } });
+            const groups = await res.json();
+            document.getElementById('groups-list').innerHTML = groups.length ? groups.map(g => `
+                <div class="glass group-card" onclick="joinGroup('${g.room_code}')">
+                    <div>
+                        <h4 class="neon-text">${g.name}</h4>
+                        <p style="font-size: 0.8rem; color: var(--text-muted);">${g.category} • Code: ${g.room_code}</p>
+                        <span style="font-size: 0.75rem; color: var(--neon-purple);">👥 ${g.member_count} members</span>
+                    </div>
+                    <button class="btn btn-outline" style="padding: 5px 15px; font-size: 0.8rem;">Join</button>
+                </div>`).join('') : '<p style="color: var(--text-muted);">No groups found.</p>';
+        }
+        async function loadTrending() {
+            const trendList = document.getElementById('trending-list');
+            try {
+                const res = await fetch('/api/groups/trending');
+                const groups = await res.json();
+                trendList.innerHTML = groups.map(g => `
+                    <div class="trending-card" onclick="joinGroup('${g.room_code}')" title="Click to join this group">
+                        <p style="font-weight: 600; font-size: 0.9rem;">${g.name}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="color: var(--neon-pink); font-size: 0.7rem;"># ${g.category}</span>
+                            <span style="color: var(--text-muted); font-size: 0.7rem;">👥 ${g.member_count}</span>
+                        </div>
+                    </div>`).join('');
+            } catch (e) { }
+        }
+        loadGroups();
+        loadTrending();
+    </script>
+</body>
+
+</html>

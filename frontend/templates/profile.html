@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | AnonSphere</title>
+    <link rel="stylesheet" href="/static/css/index.css">
+    <style>
+        .profile-container {
+            max-width: 600px;
+            margin: 100px auto;
+            padding: 40px;
+        }
+
+        .profile-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="profile-container glass animate-fade">
+        <a href="/dashboard" style="color: var(--text-muted); text-decoration: none; font-size: 0.9rem;">← Back to
+            Dashboard</a>
+        <h2 class="neon-text" style="font-size: 2rem; margin: 20px 0 30px;">Your Global Profile</h2>
+
+        <div id="profile-content">
+            <p>Loading profile...</p>
+        </div>
+
+        <div
+            style="margin-top: 40px; padding: 20px; border-radius: 8px; background: rgba(188, 19, 254, 0.05); border: 1px solid rgba(188, 19, 254, 0.2);">
+            <p style="font-size: 0.9rem; color: var(--text-muted);">
+                <strong>Note:</strong> This identity is <strong>never</strong> shown to others in groups. You are always
+                represented by a random alias.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        async function loadProfile() {
+            const res = await fetch('/api/auth/profile', {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+            });
+            if (res.ok) {
+                const user = await res.json();
+                document.getElementById('profile-content').innerHTML = `
+                    <div class="profile-item"><span>Full Name</span><span>${user.full_name}</span></div>
+                    <div class="profile-item"><span>Username</span><span class="neon-text">@${user.username}</span></div>
+                    <div class="profile-item"><span>Email</span><span>${user.email}</span></div>
+                    <div class="profile-item"><span>Organization</span><span>${user.college_company}</span></div>
+                    <div class="profile-item"><span>Role</span><span>${user.role}</span></div>
+                `;
+            } else {
+                window.location.href = '/login';
+            }
+        }
+        loadProfile();
+    </script>
+</body>
+
+</html>

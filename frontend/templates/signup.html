@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup | AnonSphere</title>
+    <link rel="stylesheet" href="/static/css/index.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, rgba(188, 19, 254, 0.05), transparent);
+            padding: 20px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card glass animate-fade">
+            <h2 class="neon-text" style="font-size: 2rem; margin-bottom: 30px; text-align: center;">Join the Sphere</h2>
+            <form id="signup-form">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="full_name" class="form-control" placeholder="John Doe" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="username" class="form-control" placeholder="johndoe123" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" class="form-control" placeholder="john@example.com" required>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="phone" class="form-control" placeholder="+1234567890" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select id="role" class="form-control" required style="background: #1a1b26;">
+                            <option value="Student">Student</option>
+                            <option value="Employee">Employee</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>College / Company Name</label>
+                    <input type="text" id="organization" class="form-control" placeholder="University of X" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Create
+                    Account</button>
+            </form>
+            <p style="text-align: center; margin-top: 20px; color: var(--text-muted);">
+                Already have an account? <a href="/login" class="neon-text" style="text-decoration: none;">Login</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('signup-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                full_name: document.getElementById('full_name').value,
+                username: document.getElementById('username').value,
+                email: document.getElementById('email').value,
+                phone_number: document.getElementById('phone').value,
+                college_company: document.getElementById('organization').value,
+                role: document.getElementById('role').value,
+                password: document.getElementById('password').value
+            };
+
+            const res = await fetch('/api/auth/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (res.ok) {
+                alert('Account created! Please login.');
+                window.location.href = '/login';
+            } else {
+                const err = await res.json();
+                alert(err.msg || 'Signup failed');
+            }
+        });
+    </script>
+</body>
+
+</html>

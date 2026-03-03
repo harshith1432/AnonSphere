@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | AnonSphere</title>
+    <link rel="stylesheet" href="/static/css/index.css">
+    <style>
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            padding: 30px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container animate-fade" style="padding-top: 60px;">
+        <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+            <h1 class="neon-text">System Administration</h1>
+            <a href="/dashboard" class="btn btn-outline">Back to Dashboard</a>
+        </header>
+
+        <div class="admin-grid" id="admin-stats">
+            <div class="glass stat-card">
+                <span class="stat-value neon-text" id="stat-users">--</span>
+                <span style="color: var(--text-muted);">Total Users</span>
+            </div>
+            <div class="glass stat-card">
+                <span class="stat-value neon-text" id="stat-groups">--</span>
+                <span style="color: var(--text-muted);">Total Groups</span>
+            </div>
+            <div class="glass stat-card">
+                <span class="stat-value neon-text" id="stat-messages">--</span>
+                <span style="color: var(--text-muted);">Total Messages</span>
+            </div>
+            <div class="glass stat-card">
+                <span class="stat-value neon-text" id="stat-reports">--</span>
+                <span style="color: var(--text-muted);">Reports</span>
+            </div>
+        </div>
+
+        <section class="glass" style="padding: 30px;">
+            <h3 style="margin-bottom: 20px;">Abuse Reports</h3>
+            <div id="reports-list">
+                <p style="color: var(--text-muted);">No pending reports.</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        async function loadAdminStats() {
+            const res = await fetch('/api/groups/admin/stats', {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+            });
+            if (res.ok) {
+                const stats = await res.json();
+                document.getElementById('stat-users').innerText = stats.total_users;
+                document.getElementById('stat-groups').innerText = stats.total_groups;
+                document.getElementById('stat-messages').innerText = stats.total_messages;
+                document.getElementById('stat-reports').innerText = stats.total_reports;
+            } else {
+                alert("Unauthorized access.");
+                window.location.href = '/dashboard';
+            }
+        }
+        loadAdminStats();
+    </script>
+</body>
+
+</html>
