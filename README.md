@@ -1,5 +1,7 @@
 # AnonSphere - Secure Anonymous Group Communication Platform
 
+[![CI](https://github.com/harshith1432/AnonSphere/actions/workflows/ci.yml/badge.svg)](https://github.com/harshith1432/AnonSphere/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) ![Python](https://img.shields.io/badge/python-3.12-blue.svg)
+
 AnonSphere is a production-ready, full-stack web application designed for secure, anonymous group communication. It allows users to create public or private rooms where they can chat freely without revealing their true identities. Anonymity is preserved using randomly generated, ephemeral aliases (e.g., `Ghost_1234` or `Shadow_5678`) assigned uniquely per room.
 
 ## 🚀 Key Features
